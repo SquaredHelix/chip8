@@ -1,0 +1,188 @@
+import { VerticalBox } from "std-widgets.slint";
+import { ClocksWindow } from "clocks.slint";
+import { Theme } from "theme.slint";
+
+component MenuAction inherits Rectangle {
+    in property <string> text;
+    callback clicked <=> touch.clicked;
+
+    height: 32px;
+    border-radius: Theme.radius;
+    background: touch.pressed ? Theme.gray-1 : touch.has-hover ? Theme.gray-2 : transparent;
+
+    Text {
+        text: root.text;
+        color: Theme.cyan-1;
+        x: 10px;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+    }
+}
+
+export { ClocksWindow }
+
+component MenuHeader inherits Rectangle {
+    in property <string> text;
+    callback clicked <=> touch.clicked;
+
+    width: text-label.preferred-width + 20px;
+    border-radius: Theme.radius;
+    background: touch.pressed ? Theme.gray-1 : touch.has-hover ? Theme.gray-2 : transparent;
+
+    text-label := Text {
+        text: root.text;
+        color: Theme.cyan-1;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+    }
+}
+
+export component AppWindow inherits Window {
+    in-out property <image> display_buffer;
+    in property <bool> is_running;
+
+    min-width: 640px;
+    min-height: 360px;
+    preferred-width: 640px;
+    preferred-height: 360px;
+
+    title: "CHIP-8";
+    icon: @image-url("../../assets/icon.png");
+
+    callback load_rom();
+    callback quit();
+    callback open_clocks();
+    callback key_pressed(KeyEvent);
+    callback key_released(KeyEvent);
+
+    forward-focus: main-receiver;
+    main-receiver := FocusScope {
+        key-pressed(event) => {
+            root.key_pressed(event);
+            accept
+        }
+        key-released(event) => {
+            root.key_released(event);
+            accept
+        }
+    }
+
+    VerticalLayout {
+        Rectangle {
+            height: 40px;
+            background: Theme.bg;
+
+            HorizontalLayout {
+                alignment: start;
+                padding: 4px;
+                spacing: 4px;
+
+                file_btn := MenuHeader {
+                    text: "File";
+                    clicked => {
+                        file_menu.show();
+                    }
+
+                    file_menu := PopupWindow {
+                        x: 0;
+                        y: 32px;
+                        width: 120px;
+                        Rectangle {
+                            background: Theme.bg;
+                            border-radius: Theme.radius;
+                            border-width: 1px;
+                            border-color: Theme.gray-1;
+
+                            VerticalLayout {
+                                spacing: 2px;
+                                MenuAction {
+                                    text: "Load ROM";
+                                    clicked => {
+                                        root.load_rom();
+                                    }
+                                }
+
+                                MenuAction {
+                                    text: "Quit";
+                                    clicked => {
+                                        root.quit();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                settings_btn := MenuHeader {
+                    text: "Settings";
+                    clicked => {
+                        settings_menu.show();
+                    }
+
+                    settings_menu := PopupWindow {
+                        x: 0;
+                        y: 32px;
+                        width: 120px;
+                        Rectangle {
+                            background: Theme.bg;
+                            border-radius: Theme.radius;
+                            border-width: 1px;
+                            border-color: Theme.gray-2;
+
+                            VerticalLayout {
+                                spacing: 2px;
+
+                                MenuAction {
+                                    text: "Clocks";
+                                    clicked => root.open_clocks();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (is_running): VerticalLayout {
+            Rectangle {
+                background: black;
+                clip: true;
+                Image {
+                    source: root.display_buffer;
+                    width: 100%;
+                    height: 100%;
+                    image-rendering: pixelated;
+                    image-fit: contain;
+                }
+            }
+        }
+        if (!is_running): Rectangle {
+            background: Theme.gray-1;
+
+            VerticalLayout {
+                alignment: center;
+                width: 100%;
+
+                Image {
+                    height: 120px;
+                    source: @image-url("../../assets/drop.svg");
+                    colorize: Theme.cyan-1;
+                }
+
+                Text {
+                    text: "Drop ROM to load";
+                    font-size: 20px;
+                    color: Theme.cyan-1;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+    }
+}

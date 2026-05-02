@@ -1,0 +1,154 @@
+import {
+    VerticalBox,
+    HorizontalBox,
+    Slider,
+    SpinBox,
+    Button,
+    CheckBox,
+    ComboBox,
+    LineEdit,
+} from "std-widgets.slint";
+import { Theme } from "theme.slint";
+
+
+component FrequencyInput inherits Rectangle {
+    in-out property <int> value;
+    in property <string> label;
+    in property <string> suffix;
+
+    in property <int> max_value;
+    in property <int> min_value;
+    
+    VerticalLayout {
+        spacing: 4px;
+        Text {
+            text: root.label;
+            color: Theme.gray-3;
+        }
+
+        HorizontalLayout {
+            Rectangle {
+                height: 35px;
+                width: 100%;
+                background: Theme.gray-1;
+                border-width: 1px;
+                border-color: input.has-focus ? Theme.cyan-1 : Theme.gray-2;
+                border-radius: Theme.radius;
+
+                HorizontalLayout {
+                    padding: 10px;
+                    Rectangle {
+                        input := TextInput {
+                            color: Theme.cyan-1;
+                            vertical-alignment: center;
+                            single-line: true;
+                            horizontal-alignment: center;
+                            height: 35px;
+                            text: root.value;
+                            input-type: number;
+
+                            edited() => {
+                                let parsed = self.text.to-float();
+                                root.value = max(min(parsed, root.max_value), root.min_value);
+                                self.text = root.value
+                            }
+                        }
+                    }
+
+                    Text {
+                        text: root.suffix;
+                        color: Theme.cyan-1;
+                        font-italic: true;
+                        horizontal-alignment: right;
+                        vertical-alignment: center;
+                        opacity: 0.7;
+                        horizontal-stretch: 0;
+                    }
+                }
+            }
+        }
+    }
+}
+
+component Button inherits Rectangle {
+    callback clicked <=> ta.clicked;
+    in property <string> label;
+
+    background: ta.pressed ? Theme.cyan-3 : ta.has-hover ? Theme.cyan-2 : Theme.cyan-1;
+    width: 100%;
+    height: 100%;
+    border-radius: Theme.radius;
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+    }
+
+    Text {
+        text: root.label;
+        color: Theme.gray-1;
+    }
+}
+
+export component ClocksWindow inherits Window {
+    title: "Clocks";
+    width: 300px;
+    height: 370px;
+    background: Theme.bg;
+    icon: @image-url("../../assets/icon.png");
+
+    in-out property <int> cpu: 700;
+    in-out property <int> draw: 60;
+    in-out property <int> delay: 60;
+    in-out property <int> audio: 400;
+
+    callback apply();
+
+    HorizontalBox {
+        alignment: center;
+
+        VerticalBox {
+            alignment: start;
+            padding: 20px;
+            spacing: 15px;
+
+            FrequencyInput {
+                label: "CPU";
+                value <=> cpu;
+                suffix: "Hz";
+                max_value: 100000;
+                min_value: 1;
+            }
+
+            FrequencyInput {
+                label: "Draw";
+                value <=> draw;
+                suffix: "Hz";
+                max_value: 100000;
+                min_value: 1;
+            }
+
+            FrequencyInput {
+                label: "Delay";
+                value <=> delay;
+                suffix: "Hz";
+                max_value: 100000;
+                min_value: 1;
+            }
+
+            FrequencyInput {
+                label: "Audio";
+                value <=> audio;
+                suffix: "Hz";
+                max_value: 100000;
+                min_value: 1;
+            }
+
+            Button {
+                width: 100%;
+                height: 35px;
+                label: "Apply Settings";
+                clicked => apply();
+            }
+        }
+    }
+}
