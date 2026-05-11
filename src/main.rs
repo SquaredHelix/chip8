@@ -96,6 +96,9 @@ fn setup_events(
     let clocks_weak = clocks.as_weak();
     ui.on_open_clocks(move || {
         if let Some(clocks) = clocks_weak.upgrade() {
+            // Due to a really weird bug in Slint on MacOS we are required to set the PhysicalSize width to 1px
+            // less than what the Slint definition has
+            clocks.window().set_size(slint::PhysicalSize::new(299, 370));
             clocks.show().unwrap();
         }
     });
