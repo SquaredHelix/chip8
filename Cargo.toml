@@ -4,6 +4,13 @@ version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-only"
 
+[package.metadata.bundle]
+name = "CHIP-8"
+identifier = "com.github.squaredhelix.chip8"
+icon = ["assets/icon_upscaled.png"]
+category = "Game"
+short_description = "CHIP-8 interpreter project"
+
 [dependencies]
 rand = "0.10.1"
 slint = { version = "1.16.1", features = ["unstable-winit-030"] }
